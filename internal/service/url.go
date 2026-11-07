@@ -24,10 +24,11 @@ type URLService struct {
 	repo          URLRepository
 	cfg           config.Config
 	deleteTasksCh chan<- model.DeleteURLTask
+	sem           chan struct{}
 }
 
 func NewURLService(r URLRepository, c config.Config, ch chan<- model.DeleteURLTask) *URLService {
-	return &URLService{repo: r, cfg: c, deleteTasksCh: ch}
+	return &URLService{repo: r, cfg: c, deleteTasksCh: ch, sem: make(chan struct{}, c.DeleteWorkersLimit)}
 }
 
 func (s *URLService) GetOriginalURL(ctx context.Context, shortenedURL string) (*model.URL, error) {
@@ -142,8 +143,17 @@ func (s *URLService) GetUserURLs(ctx context.Context, userID string) ([]model.UR
 }
 
 func (s *URLService) DeleteUserURLs(ctx context.Context, userID string, shortURLs []string) {
-	s.deleteTasksCh <- model.DeleteURLTask{
+	task := model.DeleteURLTask{
 		UserID:    userID,
 		ShortURLs: shortURLs,
 	}
+	s.sem <- struct{}{}
+	go func() {
+		defer func() { <-s.sem }()
+		select {
+		case s.deleteTasksCh <- task:
+		case <-ctx.Done():
+		}
+	}()
+
 }

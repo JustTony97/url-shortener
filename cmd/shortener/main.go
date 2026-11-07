@@ -3,7 +3,6 @@ package main
 import (
 	"log"
 	"net/http"
-	"time"
 
 	"github.com/JustTony97/url-shortener.git/internal/config"
 	"github.com/JustTony97/url-shortener.git/internal/handler"
@@ -64,13 +63,8 @@ func main() {
 		logger.Log.Info("Using memory repository")
 		repo = repository.NewMemoryRepository()
 	}
-
-	queueCapacity := 1000
-	batchSize := 100
-	batchTimeout := 1 * time.Second
-
-	deleteTasksCh := make(chan model.DeleteURLTask, queueCapacity)
-	worker := worker.NewURLBatchWorker(deleteTasksCh, batchSize, batchTimeout, repo)
+	deleteTasksCh := make(chan model.DeleteURLTask, cfg.QueueCapacity)
+	worker := worker.NewURLBatchWorker(deleteTasksCh, cfg.BatchSize, cfg.BatchTimeout, repo)
 	go worker.StartWorker()
 
 	r := chi.NewRouter()

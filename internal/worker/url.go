@@ -44,7 +44,10 @@ func (bw *URLBatchWorker) flushBatch(batch []model.DeleteURLTask) {
 			shortURLs = append(shortURLs, url)
 		}
 	}
-	_ = bw.repo.DeleteUserURLs(context.Background(), userIDs, shortURLs)
+	err := bw.repo.DeleteUserURLs(context.Background(), userIDs, shortURLs)
+	if err != nil {
+		logger.Log.Error(err)
+	}
 }
 
 func (bw *URLBatchWorker) StartWorker() {
