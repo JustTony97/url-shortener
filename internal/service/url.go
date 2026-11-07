@@ -150,10 +150,7 @@ func (s *URLService) DeleteUserURLs(ctx context.Context, userID string, shortURL
 	s.sem <- struct{}{}
 	go func() {
 		defer func() { <-s.sem }()
-		select {
-		case s.deleteTasksCh <- task:
-		case <-ctx.Done():
-		}
+		s.deleteTasksCh <- task
 	}()
 
 }
