@@ -6,15 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
+	"strings"
 
 	"github.com/JustTony97/url-shortener.git/internal/config"
 	"github.com/JustTony97/url-shortener.git/internal/logger"
 	"github.com/JustTony97/url-shortener.git/internal/middlewares"
 	"github.com/JustTony97/url-shortener.git/internal/model"
 	"github.com/go-chi/chi/v5"
-
-	"net/http"
-	"strings"
 )
 
 type URLHandler struct {
@@ -23,7 +22,7 @@ type URLHandler struct {
 }
 
 type URLService interface {
-	GetOriginalURL(ctx context.Context, shortenedURL string) (*model.URL, error)
+	GetOriginalURL(ctx context.Context, shortenedURL string, userID string) (*model.URL, error)
 	CreateShortURL(ctx context.Context, originalURL string, userID string) (string, error)
 	CreateShortURLs(ctx context.Context, reqItems []model.BatchItemRequest, userID string) ([]model.BatchResponseItem, error)
 	GetUserURLs(ctx context.Context, userID string) ([]model.URL, error)
@@ -41,7 +40,9 @@ func (h *URLHandler) RedirectURL(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	url, err := h.service.GetOriginalURL(r.Context(), shortenedURL)
+	userID, _ := middlewares.GetUserIDFromContext(r.Context())
+
+	url, err := h.service.GetOriginalURL(r.Context(), shortenedURL, userID)
 	if err != nil {
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return

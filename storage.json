@@ -1,0 +1,487 @@
+[
+  {
+    "uuid": "",
+    "short_url": "abe6d8f7",
+    "original_url": "tee1te"
+  },
+  {
+    "uuid": "",
+    "short_url": "16c38ded",
+    "original_url": "te2e1te"
+  },
+  {
+    "uuid": "",
+    "short_url": "54577c9e",
+    "original_url": "te2e11te"
+  },
+  {
+    "uuid": "",
+    "short_url": "c444e242",
+    "original_url": "teete"
+  },
+  {
+    "uuid": "",
+    "short_url": "7d7cbdab",
+    "original_url": "https://ya.ru"
+  },
+  {
+    "uuid": "",
+    "short_url": "f755083d",
+    "original_url": "https://yaya.ru"
+  },
+  {
+    "uuid": "",
+    "short_url": "48a30b70",
+    "original_url": "https://papertrailapp.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "b1a4ee58",
+    "original_url": "https://prometheus.io"
+  },
+  {
+    "uuid": "",
+    "short_url": "973dc3f8",
+    "original_url": "https://datadoghq.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "75da202b",
+    "original_url": "https://elastic.co"
+  },
+  {
+    "uuid": "",
+    "short_url": "6915515",
+    "original_url": "https://anthropic.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "2a0b3420",
+    "original_url": "https://golang.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "38416d32",
+    "original_url": "https://splunk.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "d1157c0c",
+    "original_url": "https://ycombinator.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "b9a6125",
+    "original_url": "https://redis.io"
+  },
+  {
+    "uuid": "",
+    "short_url": "e072e8ab",
+    "original_url": "https://django-rest-framework.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "cc65ddf4",
+    "original_url": "https://arxiv.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "89e1c2eb",
+    "original_url": "https://jupyter.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "dbdd1e04",
+    "original_url": "https://palletsprojects.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "c3fb3690",
+    "original_url": "https://research.google"
+  },
+  {
+    "uuid": "",
+    "short_url": "5addfc9",
+    "original_url": "https://nuget.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "c8e28519",
+    "original_url": "https://loggly.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "6c03998d",
+    "original_url": "https://vuejs.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "c8a1f619",
+    "original_url": "https://plotly.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "61184fe",
+    "original_url": "https://habr.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "da5ab227",
+    "original_url": "https://openai.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "d35b6512",
+    "original_url": "https://scikit-learn.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "9b2e3f41",
+    "original_url": "https://numpy.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "3dd92858",
+    "original_url": "https://sonarcloud.io"
+  },
+  {
+    "uuid": "",
+    "short_url": "6fe62f85",
+    "original_url": "https://pytorch.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "543c6a61",
+    "original_url": "https://hackerrank.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "4c5767cb",
+    "original_url": "https://bitbucket.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "9686b026",
+    "original_url": "https://mozilla.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "a6b2be9e",
+    "original_url": "https://pluralsight.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "93aa13ac",
+    "original_url": "https://kubernetes.io"
+  },
+  {
+    "uuid": "",
+    "short_url": "d8be7f76",
+    "original_url": "https://twitter.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "85be92da",
+    "original_url": "https://matplotlib.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "5bafb10b",
+    "original_url": "https://springer.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "ae50a152",
+    "original_url": "https://jenkins.io"
+  },
+  {
+    "uuid": "",
+    "short_url": "82b2b9e8",
+    "original_url": "https://nextjs.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "73245d7a",
+    "original_url": "https://travis-ci.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "c6cb230",
+    "original_url": "https://huggingface.co"
+  },
+  {
+    "uuid": "",
+    "short_url": "47bf88a5",
+    "original_url": "https://amazon.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "bbe870a",
+    "original_url": "https://sciencedirect.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "67ae1072",
+    "original_url": "https://tiangolo.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "2e60353e",
+    "original_url": "https://dynatrace.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "77b2976d",
+    "original_url": "https://microsoft.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "2538016b",
+    "original_url": "https://sumologic.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "72f3c05e",
+    "original_url": "https://ieee.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "a6d6dd1",
+    "original_url": "https://grafana.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "9dfba23e",
+    "original_url": "https://nature.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "3a37b2b8",
+    "original_url": "https://appdynamics.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "7c730034",
+    "original_url": "https://postgresql.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "4c3c2ff9",
+    "original_url": "https://sentry.io"
+  },
+  {
+    "uuid": "",
+    "short_url": "a418456d",
+    "original_url": "https://edx.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "d4d3da8d",
+    "original_url": "https://reddit.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "4c1c4b84",
+    "original_url": "https://apache.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "7c29151",
+    "original_url": "https://docker.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "aec1ed8a",
+    "original_url": "https://github.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "fe255648",
+    "original_url": "https://safaribooksonline.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "7b9c5a84",
+    "original_url": "https://anaconda.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "adb8b797",
+    "original_url": "https://spring.io"
+  },
+  {
+    "uuid": "",
+    "short_url": "310c90cd",
+    "original_url": "https://packagist.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "30f64dd0",
+    "original_url": "https://svelte.dev"
+  },
+  {
+    "uuid": "",
+    "short_url": "6067f069",
+    "original_url": "https://pydata.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "f5d48ab2",
+    "original_url": "https://medium.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "c5435059",
+    "original_url": "https://researchgate.net"
+  },
+  {
+    "uuid": "",
+    "short_url": "eb17c6bb",
+    "original_url": "https://tensorflow.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "33303f7",
+    "original_url": "https://bootstrap.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "a680490a",
+    "original_url": "https://tailwindcss.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "159811ed",
+    "original_url": "https://angular.dev"
+  },
+  {
+    "uuid": "",
+    "short_url": "425836a3",
+    "original_url": "https://udemy.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "734bf28c",
+    "original_url": "https://kaggle.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "77ec2836",
+    "original_url": "https://pypi.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "d12072c0",
+    "original_url": "https://crates.io"
+  },
+  {
+    "uuid": "",
+    "short_url": "565c25ee",
+    "original_url": "https://keras.io"
+  },
+  {
+    "uuid": "",
+    "short_url": "4d5982",
+    "original_url": "https://leetcode.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "83232e3a",
+    "original_url": "https://buddy.works"
+  },
+  {
+    "uuid": "",
+    "short_url": "82347e47",
+    "original_url": "https://stackoverflow.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "c4dde0db",
+    "original_url": "https://jetbrains.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "54b8bb49",
+    "original_url": "https://circleci.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "442384bf",
+    "original_url": "https://tableau.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "58fca3f7",
+    "original_url": "https://npmjs.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "1c83eff6",
+    "original_url": "https://geekforgeeks.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "5fb7cb84",
+    "original_url": "https://newrelic.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "ddc51d36",
+    "original_url": "https://coursera.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "1bb004ec",
+    "original_url": "https://youtube.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "8952eb2a",
+    "original_url": "https://gitlab.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "c6451409",
+    "original_url": "https://wikipedia.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "be820eb9",
+    "original_url": "https://atlassian.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "1baa16cf",
+    "original_url": "https://digitalocean.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "2128b7ed",
+    "original_url": "https://acm.org"
+  },
+  {
+    "uuid": "",
+    "short_url": "52f10a",
+    "original_url": "https://tutorialspoint.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "599d3442",
+    "original_url": "https://w3schools.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "aa4b3bab",
+    "original_url": "https://oreilly.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "7d91e412",
+    "original_url": "https://google.com"
+  },
+  {
+    "uuid": "",
+    "short_url": "c235dedf",
+    "original_url": "https://codewars.com"
+  }
+]
