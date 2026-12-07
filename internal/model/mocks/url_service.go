@@ -11,8 +11,8 @@ type MockURLService struct {
 	mock.Mock
 }
 
-func (m *MockURLService) GetOriginalURL(ctx context.Context, shortenedURL string) (*model.URL, error) {
-	args := m.Called(ctx, shortenedURL)
+func (_m *MockURLService) GetOriginalURL(ctx context.Context, shortenedURL string, userID string) (*model.URL, error) {
+	args := _m.Called(ctx, shortenedURL, userID)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
