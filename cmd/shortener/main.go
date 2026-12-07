@@ -8,8 +8,10 @@ import (
 	"github.com/JustTony97/url-shortener.git/internal/handler"
 	"github.com/JustTony97/url-shortener.git/internal/logger"
 	"github.com/JustTony97/url-shortener.git/internal/middlewares"
+	"github.com/JustTony97/url-shortener.git/internal/model"
 	"github.com/JustTony97/url-shortener.git/internal/repository"
 	"github.com/JustTony97/url-shortener.git/internal/service"
+	"github.com/JustTony97/url-shortener.git/internal/worker"
 	"github.com/go-chi/chi/v5"
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database/postgres"
@@ -54,7 +56,6 @@ func main() {
 		defer m.Close()
 
 		repo = repository.NewDatabaseRepository(db)
-
 	} else if cfg.FileStoragePath != "" {
 		logger.Log.Infof("Using file repository")
 		repo = repository.NewFileRepository(cfg)
@@ -62,11 +63,14 @@ func main() {
 		logger.Log.Info("Using memory repository")
 		repo = repository.NewMemoryRepository()
 	}
+	deleteTasksCh := make(chan model.DeleteURLTask, cfg.QueueCapacity)
+	worker := worker.NewURLBatchWorker(deleteTasksCh, cfg.BatchSize, cfg.BatchTimeout, repo)
+	go worker.StartWorker()
 
 	r := chi.NewRouter()
 	r.Use(middlewares.WithLogging)
 
-	urlService := service.NewURLService(repo, cfg)
+	urlService := service.NewURLService(repo, cfg, deleteTasksCh)
 	urlHandler := handler.NewURLHandler(urlService, cfg)
 	baseHandler := handler.NewBaseHandler(db)
 	authHandler := handler.NewAuthHandler(cfg)
@@ -78,6 +82,7 @@ func main() {
 	r.Get("/{id}", urlHandler.RedirectURL)
 	r.Get("/api/user/urls", middlewares.WithCompress(middlewares.WithDecompress(authMW.WithAuth(urlHandler.GetUserURLs))))
 	r.Post("/login", authHandler.Login)
+	r.Delete("/api/user/urls", authMW.WithAuth(urlHandler.DeleteUserURLs))
 
 	if db != nil {
 		r.Get("/ping", baseHandler.Healthcheck)
