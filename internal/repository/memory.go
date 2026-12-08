@@ -56,14 +56,22 @@ func (r *MemoryRepository) GetUserURLs(ctx context.Context, userID string) ([]mo
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
-	var userURLs []model.URL
+	count := 0
+	for _, item := range r.cache {
+		if item.UserID == userID {
+			count++
+		}
+	}
+	if count == 0 {
+		return nil, nil
+	}
 
+	userURLs := make([]model.URL, 0, count)
 	for _, item := range r.cache {
 		if item.UserID == userID {
 			userURLs = append(userURLs, item)
 		}
 	}
-
 	return userURLs, nil
 }
 
