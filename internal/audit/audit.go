@@ -1,3 +1,4 @@
+// Package audit предоставляет механизмы для логирования и отправки событий аудита.
 package audit
 
 import (
@@ -14,22 +15,27 @@ import (
 	"github.com/JustTony97/url-shortener.git/internal/model"
 )
 
+// Observer определяет интерфейс подписчика на события аудита.
 type Observer interface {
 	Notify(model.AuditLogModel) error
 }
 
+// Publisher рассылает события аудита всем зарегистрированным подписчикам.
 type Publisher struct {
 	observers []Observer
 }
 
+// NewPublisher создает и возвращает новый экземпляр Publisher.
 func NewPublisher() *Publisher {
 	return &Publisher{}
 }
 
+// Register добавляет нового подписчика в список рассылки.
 func (p *Publisher) Register(o Observer) {
 	p.observers = append(p.observers, o)
 }
 
+// Notify отправляет событие аудита всем зарегистрированным подписчикам.
 func (p *Publisher) Notify(m model.AuditLogModel) {
 	for _, o := range p.observers {
 		err := o.Notify(m)
@@ -39,11 +45,13 @@ func (p *Publisher) Notify(m model.AuditLogModel) {
 	}
 }
 
+// FileObserver реализует интерфейс Observer для записи логов аудита в файл.
 type FileObserver struct {
 	filename string
 	mu       sync.Mutex
 }
 
+// NewFileObserver создает и возвращает новый экземпляр FileObserver.
 func NewFileObserver(filename string) *FileObserver {
 	return &FileObserver{
 		filename: filename,
@@ -51,6 +59,7 @@ func NewFileObserver(filename string) *FileObserver {
 	}
 }
 
+// Notify потокобезопасно записывает событие аудита в файл в формате JSON.
 func (o *FileObserver) Notify(log model.AuditLogModel) error {
 	o.mu.Lock()
 	defer o.mu.Unlock()
@@ -63,11 +72,13 @@ func (o *FileObserver) Notify(log model.AuditLogModel) error {
 	return json.NewEncoder(f).Encode(log)
 }
 
+// URLObserver реализует интерфейс Observer для отправки логов аудита по HTTP.
 type URLObserver struct {
 	URLPath string
 	client  *http.Client
 }
 
+// NewURLObserver создает и возвращает новый экземпляр URLObserver.
 func NewURLObserver(URLPath string) *URLObserver {
 	return &URLObserver{
 		URLPath: URLPath,
@@ -75,6 +86,7 @@ func NewURLObserver(URLPath string) *URLObserver {
 	}
 }
 
+// Notify отправляет событие аудита POST-запросом на указанный URL.
 func (u *URLObserver) Notify(log model.AuditLogModel) error {
 	body, err := json.Marshal(log)
 	if err != nil {

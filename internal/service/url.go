@@ -1,3 +1,4 @@
+// Package service содержит бизнес-логику приложения для создания, получения и удаления сокращенных ссылок.
 package service
 
 import (
@@ -13,6 +14,7 @@ import (
 	"github.com/JustTony97/url-shortener.git/internal/model"
 )
 
+// URLRepository определяет интерфейс хранилища данных для работы с сокращенными ссылками.
 type URLRepository interface {
 	GetOriginalURL(ctx context.Context, shortenedURL string) (*model.URL, error)
 	SetShortenedURL(ctx context.Context, shortenedURL string, originalURL string, userID string) error
@@ -21,10 +23,12 @@ type URLRepository interface {
 	DeleteUserURLs(ctx context.Context, userIDs []string, shortURLs []string) error
 }
 
+// AuditPublisher определяет интерфейс для отправки событий аудита.
 type AuditPublisher interface {
 	Notify(model.AuditLogModel)
 }
 
+// URLService реализует бизнес-логику управления сокращенными ссылками.
 type URLService struct {
 	repo          URLRepository
 	cfg           config.Config
@@ -33,6 +37,7 @@ type URLService struct {
 	audit         AuditPublisher
 }
 
+// NewURLService создает и возвращает новый экземпляр URLService.
 func NewURLService(
 	r URLRepository,
 	c config.Config,
@@ -48,6 +53,7 @@ func NewURLService(
 	}
 }
 
+// GetOriginalURL возвращает информацию об оригинальной ссылке по ее короткому идентификатору и фиксирует событие перехода в аудите.
 func (s *URLService) GetOriginalURL(ctx context.Context, shortenedURL string, userID string) (*model.URL, error) {
 	urlObj, err := s.repo.GetOriginalURL(ctx, shortenedURL)
 	if err != nil {
@@ -64,6 +70,7 @@ func (s *URLService) GetOriginalURL(ctx context.Context, shortenedURL string, us
 	return urlObj, nil
 }
 
+// CreateShortURL генерирует уникальный короткий идентификатор для ссылки, сохраняет ее в хранилище и отправляет событие в аудит.
 func (s *URLService) CreateShortURL(ctx context.Context, originalURL string, userID string) (string, error) {
 	var hashSalt string
 	const attempts = 5
@@ -100,6 +107,7 @@ func (s *URLService) CreateShortURL(ctx context.Context, originalURL string, use
 	return "", errors.New("failed to generate unique short url due to heavy collisions")
 }
 
+// CreateShortURLs пакетно создает сокращенные ссылки для переданного списка запросов.
 func (s *URLService) CreateShortURLs(ctx context.Context, reqItems []model.BatchItemRequest, userID string) ([]model.BatchResponseItem, error) {
 	if len(reqItems) == 0 {
 		return nil, nil
@@ -175,10 +183,12 @@ func (s *URLService) generateShortURL(originalURL string, hashSalt string) (stri
 	return fmt.Sprintf("%x", hash.Sum32()), nil
 }
 
+// GetUserURLs возвращает все сокращенные ссылки, созданные указанным пользователем.
 func (s *URLService) GetUserURLs(ctx context.Context, userID string) ([]model.URL, error) {
 	return s.repo.GetUserURLs(ctx, userID)
 }
 
+// DeleteUserURLs ставит задачу на асинхронное удаление списка сокращенных ссылок пользователя в очередь.
 func (s *URLService) DeleteUserURLs(ctx context.Context, userID string, shortURLs []string) {
 	task := model.DeleteURLTask{
 		UserID:    userID,

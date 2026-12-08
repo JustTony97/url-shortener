@@ -1,3 +1,4 @@
+// Package worker реализует фоновых обработчиков задач приложения.
 package worker
 
 import (
@@ -8,10 +9,12 @@ import (
 	"github.com/JustTony97/url-shortener.git/internal/model"
 )
 
+// URLRepository определяет интерфейс хранилища для пакетного удаления ссылок.
 type URLRepository interface {
 	DeleteUserURLs(ctx context.Context, userIDs []string, shortURLs []string) error
 }
 
+// URLBatchWorker накапливает задачи на удаление ссылок и выполняет их пакетно по размеру или таймауту.
 type URLBatchWorker struct {
 	tasksChan <-chan model.DeleteURLTask
 	batchSize int
@@ -19,6 +22,7 @@ type URLBatchWorker struct {
 	repo      URLRepository
 }
 
+// NewURLBatchWorker создает и возвращает новый экземпляр URLBatchWorker.
 func NewURLBatchWorker(tasksChan <-chan model.DeleteURLTask, batchSize int, timeout time.Duration, repo URLRepository) *URLBatchWorker {
 	return &URLBatchWorker{
 		tasksChan: tasksChan,
@@ -50,6 +54,7 @@ func (bw *URLBatchWorker) flushBatch(batch []model.DeleteURLTask) {
 	}
 }
 
+// StartWorker запускает основной цикл чтения задач из канала и их пакетной обработки.
 func (bw *URLBatchWorker) StartWorker() {
 	batch := make([]model.DeleteURLTask, 0, bw.batchSize)
 

@@ -1,3 +1,4 @@
+// Package config отвечает за загрузку и хранение конфигурации приложения.
 package config
 
 import (
@@ -8,6 +9,7 @@ import (
 	"github.com/caarlos0/env/v6"
 )
 
+// Config содержит параметры конфигурации сервера, хранилища, авторизации и аудита.
 type Config struct {
 	ServerAddr         string        `env:"SERVER_ADDRESS"`
 	BaseURL            string        `env:"BASE_URL"`
@@ -24,6 +26,7 @@ type Config struct {
 	AuditURL           string        `env:"AUDIT_URL"`
 }
 
+// Load считывает настройки из флагов командной строки и переменных окружения.
 func Load() (Config, error) {
 	var cfg Config
 
