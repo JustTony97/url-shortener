@@ -68,7 +68,9 @@ func (h *URLHandler) ShortURL(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	contentType := r.Header.Get("Content-Type")
-	if contentType != "" && !strings.HasPrefix(contentType, "text/plain") {
+	if contentType != "" &&
+		!strings.HasPrefix(contentType, "text/plain") &&
+		!strings.HasPrefix(contentType, "application/x-gzip") {
 		http.Error(w, "Unsupported content-type", http.StatusBadRequest)
 		return
 	}
