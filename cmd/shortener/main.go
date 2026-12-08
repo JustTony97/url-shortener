@@ -4,6 +4,8 @@ import (
 	"log"
 	"net/http"
 
+	_ "net/http/pprof"
+
 	"github.com/JustTony97/url-shortener.git/internal/audit"
 	"github.com/JustTony97/url-shortener.git/internal/config"
 	"github.com/JustTony97/url-shortener.git/internal/handler"
@@ -84,6 +86,7 @@ func main() {
 	baseHandler := handler.NewBaseHandler(db)
 	authHandler := handler.NewAuthHandler(cfg)
 	authMW := middlewares.NewAuthMiddleware(cfg)
+	r.Mount("/debug/pprof", http.DefaultServeMux)
 
 	r.Post("/", middlewares.WithCompress(middlewares.WithDecompress(authMW.WithAuth((urlHandler.ShortURL)))))
 	r.Post("/api/shorten", middlewares.WithCompress(middlewares.WithDecompress(authMW.WithAuth(urlHandler.ShortenURL))))
