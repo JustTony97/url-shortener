@@ -20,6 +20,8 @@ type Config struct {
 	BatchSize          int           `env:"BATCH_SIZE"`
 	BatchTimeout       time.Duration `env:"BATCH_TIMEOUT"`
 	DeleteWorkersLimit int           `env:"DELETE_WORKERS_LIMIT"`
+	AuditFile          string        `env:"AUDIT_FILE"`
+	AuditURL           string        `env:"AUDIT_URL"`
 }
 
 func Load() (Config, error) {
@@ -36,6 +38,8 @@ func Load() (Config, error) {
 	flag.IntVar(&cfg.BatchSize, "b-size", 100, "Batch size")
 	flag.DurationVar(&cfg.BatchTimeout, "b-timeout", 1*time.Second, "Batch timeout")
 	flag.IntVar(&cfg.DeleteWorkersLimit, "dw-limit", 100, "Delete workers limit")
+	flag.StringVar(&cfg.AuditFile, "audit-file", "", "Audit log file path")
+	flag.StringVar(&cfg.AuditURL, "audit-url", "", "Audit log remote URL")
 
 	flag.Parse()
 

@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/JustTony97/url-shortener.git/internal/audit"
 	"github.com/JustTony97/url-shortener.git/internal/config"
 	"github.com/JustTony97/url-shortener.git/internal/handler"
 	"github.com/JustTony97/url-shortener.git/internal/logger"
@@ -67,10 +68,18 @@ func main() {
 	worker := worker.NewURLBatchWorker(deleteTasksCh, cfg.BatchSize, cfg.BatchTimeout, repo)
 	go worker.StartWorker()
 
+	audidPublisher := audit.NewPublisher()
+	if cfg.AuditFile != "" {
+		audidPublisher.Register(audit.NewFileObserver(cfg.AuditFile))
+	}
+	if cfg.AuditURL != "" {
+		audidPublisher.Register(audit.NewURLObserver(cfg.AuditURL))
+	}
+
 	r := chi.NewRouter()
 	r.Use(middlewares.WithLogging)
 
-	urlService := service.NewURLService(repo, cfg, deleteTasksCh)
+	urlService := service.NewURLService(repo, cfg, deleteTasksCh, audidPublisher)
 	urlHandler := handler.NewURLHandler(urlService, cfg)
 	baseHandler := handler.NewBaseHandler(db)
 	authHandler := handler.NewAuthHandler(cfg)
