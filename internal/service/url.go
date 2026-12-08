@@ -7,6 +7,7 @@ import (
 	"hash/fnv"
 	"math/rand"
 	"strconv"
+	"time"
 
 	"github.com/JustTony97/url-shortener.git/internal/config"
 	"github.com/JustTony97/url-shortener.git/internal/model"
@@ -20,19 +21,47 @@ type URLRepository interface {
 	DeleteUserURLs(ctx context.Context, userIDs []string, shortURLs []string) error
 }
 
+type AuditPublisher interface {
+	Notify(model.AuditLogModel)
+}
+
 type URLService struct {
 	repo          URLRepository
 	cfg           config.Config
 	deleteTasksCh chan<- model.DeleteURLTask
 	sem           chan struct{}
+	audit         AuditPublisher
 }
 
-func NewURLService(r URLRepository, c config.Config, ch chan<- model.DeleteURLTask) *URLService {
-	return &URLService{repo: r, cfg: c, deleteTasksCh: ch, sem: make(chan struct{}, c.DeleteWorkersLimit)}
+func NewURLService(
+	r URLRepository,
+	c config.Config,
+	ch chan<- model.DeleteURLTask,
+	a AuditPublisher,
+) *URLService {
+	return &URLService{
+		repo:          r,
+		cfg:           c,
+		deleteTasksCh: ch,
+		sem:           make(chan struct{}, c.DeleteWorkersLimit),
+		audit:         a,
+	}
 }
 
-func (s *URLService) GetOriginalURL(ctx context.Context, shortenedURL string) (*model.URL, error) {
-	return s.repo.GetOriginalURL(ctx, shortenedURL)
+func (s *URLService) GetOriginalURL(ctx context.Context, shortenedURL string, userID string) (*model.URL, error) {
+	urlObj, err := s.repo.GetOriginalURL(ctx, shortenedURL)
+	if err != nil {
+		return nil, err
+	}
+	if s.audit != nil && urlObj != nil && !urlObj.IsDeleted {
+		s.audit.Notify(model.AuditLogModel{
+			TS:     time.Now().Unix(),
+			Action: model.ActionFollow,
+			URL:    urlObj.OriginalURL,
+			UserID: userID,
+		})
+	}
+	return urlObj, nil
 }
 
 func (s *URLService) CreateShortURL(ctx context.Context, originalURL string, userID string) (string, error) {
@@ -57,6 +86,14 @@ func (s *URLService) CreateShortURL(ctx context.Context, originalURL string, use
 			return "", err
 		}
 
+		if s.audit != nil {
+			s.audit.Notify(model.AuditLogModel{
+				TS:     time.Now().Unix(),
+				Action: model.ActionShorten,
+				URL:    originalURL,
+				UserID: userID,
+			})
+		}
 		return shortenedURL, nil
 	}
 
@@ -152,5 +189,4 @@ func (s *URLService) DeleteUserURLs(ctx context.Context, userID string, shortURL
 		defer func() { <-s.sem }()
 		s.deleteTasksCh <- task
 	}()
-
 }
