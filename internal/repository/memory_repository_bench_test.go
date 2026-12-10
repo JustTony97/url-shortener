@@ -12,12 +12,13 @@ func BenchmarkMemoryRepository_SetShortenedURL(b *testing.B) {
 	repo := NewMemoryRepository()
 	ctx := context.Background()
 
-	b.ResetTimer()
 	b.ReportAllocs()
 
-	for i := 0; i < b.N; i++ {
+	i := 0
+	for b.Loop() {
 		short := "short" + strconv.Itoa(i)
 		_ = repo.SetShortenedURL(ctx, short, "https://yandex.ru", "user-1")
+		i++
 	}
 }
 
@@ -26,10 +27,9 @@ func BenchmarkMemoryRepository_GetOriginalURL(b *testing.B) {
 	ctx := context.Background()
 	_ = repo.SetShortenedURL(ctx, "abc12345", "https://yandex.ru", "user-1")
 
-	b.ResetTimer()
 	b.ReportAllocs()
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_, _ = repo.GetOriginalURL(ctx, "abc12345")
 	}
 }
@@ -46,10 +46,9 @@ func BenchmarkMemoryRepository_SetShortenedURLs(b *testing.B) {
 		}
 	}
 
-	b.ResetTimer()
 	b.ReportAllocs()
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = repo.SetShortenedURLs(ctx, batch, "user-1")
 	}
 }
@@ -66,10 +65,9 @@ func BenchmarkMemoryRepository_GetUserURLs(b *testing.B) {
 		_ = repo.SetShortenedURL(ctx, "short"+strconv.Itoa(i), "https://yandex.ru", uid)
 	}
 
-	b.ResetTimer()
 	b.ReportAllocs()
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_, _ = repo.GetUserURLs(ctx, "target-user")
 	}
 }
