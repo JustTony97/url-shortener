@@ -19,7 +19,7 @@ jobs:
         shell: bash
         env:
           SOURCECRAFT_RELEASE_REPOSITORY: practicum/go-autotests
-          SOURCECRAFT_RELEASE_SELECTOR: "v0.10.9"
+          SOURCECRAFT_RELEASE_SELECTOR: "v0.13.8"
           SOURCECRAFT_RELEASE_PATTERN: "statictest"
           SOURCECRAFT_RELEASE_OUTPUT: ".tools"
         run: |
