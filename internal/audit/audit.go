@@ -4,6 +4,7 @@ package audit
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -35,6 +36,22 @@ func (p *Publisher) Register(o Observer) {
 	p.observers = append(p.observers, o)
 }
 
+// Close закрывает всех зарегистрированных подписчиков, которые реализуют io.Closer.
+func (p *Publisher) Close() error {
+	var errs []error
+	for _, o := range p.observers {
+		closer, ok := o.(io.Closer)
+		if !ok {
+			continue
+		}
+		err := closer.Close()
+		if err != nil {
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
+}
+
 // Notify отправляет событие аудита всем зарегистрированным подписчикам.
 func (p *Publisher) Notify(m model.AuditLogModel) {
 	for _, o := range p.observers {
@@ -47,29 +64,37 @@ func (p *Publisher) Notify(m model.AuditLogModel) {
 
 // FileObserver реализует интерфейс Observer для записи логов аудита в файл.
 type FileObserver struct {
-	filename string
-	mu       sync.Mutex
+	file *os.File
+	mu   sync.Mutex
 }
 
 // NewFileObserver создает и возвращает новый экземпляр FileObserver.
-func NewFileObserver(filename string) *FileObserver {
-	return &FileObserver{
-		filename: filename,
-		mu:       sync.Mutex{},
+func NewFileObserver(filename string) (*FileObserver, error) {
+	f, err := os.OpenFile(filename, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	if err != nil {
+		return nil, err
 	}
+	return &FileObserver{
+		file: f,
+	}, nil
+}
+
+// Close закрывает файл логов аудита.
+func (o *FileObserver) Close() error {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+
+	if o.file != nil {
+		return o.file.Close()
+	}
+	return nil
 }
 
 // Notify потокобезопасно записывает событие аудита в файл в формате JSON.
 func (o *FileObserver) Notify(log model.AuditLogModel) error {
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	f, err := os.OpenFile(o.filename, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-
-	return json.NewEncoder(f).Encode(log)
+	return json.NewEncoder(o.file).Encode(log)
 }
 
 // URLObserver реализует интерфейс Observer для отправки логов аудита по HTTP.

@@ -104,13 +104,23 @@ func main() {
 
 	close(deleteTasksCh)
 	wg.Wait()
+
+	if err := auditPublisher.Close(); err != nil {
+		logger.Log.Errorf("Failed to close audit publisher: %v", err)
+	}
+
 	logger.Log.Info("Graceful shutdown completed")
 }
 
 func initAudit(cfg config.Config) *audit.Publisher {
 	publisher := audit.NewPublisher()
 	if cfg.AuditFile != "" {
-		publisher.Register(audit.NewFileObserver(cfg.AuditFile))
+		fileObserver, err := audit.NewFileObserver(cfg.AuditFile)
+		if err != nil {
+			logger.Log.Error("failed init file audit ", err)
+		} else {
+			publisher.Register(fileObserver)
+		}
 	}
 	if cfg.AuditURL != "" {
 		publisher.Register(audit.NewURLObserver(cfg.AuditURL))
