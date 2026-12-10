@@ -12,17 +12,20 @@ import (
 	"github.com/JustTony97/url-shortener.git/internal/model"
 )
 
+// FileRepository реализует интерфейс хранилища ссылок с сохранением данных в JSON-файл.
 type FileRepository struct {
 	cfg config.Config
 	mu  sync.RWMutex
 }
 
+// NewFileRepository создает и возвращает новый экземпляр FileRepository.
 func NewFileRepository(cfg config.Config) *FileRepository {
 	return &FileRepository{
 		cfg: cfg,
 	}
 }
 
+// SetShortenedURL сохраняет новую пару короткой и оригинальной ссылок пользователя в файл.
 func (r *FileRepository) SetShortenedURL(ctx context.Context, shortenedURL string, originalURL string, userID string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -69,6 +72,7 @@ func (r *FileRepository) SetShortenedURL(ctx context.Context, shortenedURL strin
 	return nil
 }
 
+// GetOriginalURL ищет и возвращает запись об оригинальной ссылке из файла по ее короткому идентификатору.
 func (r *FileRepository) GetOriginalURL(ctx context.Context, shortenedURL string) (*model.URL, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
@@ -97,6 +101,7 @@ func (r *FileRepository) GetOriginalURL(ctx context.Context, shortenedURL string
 	return nil, nil
 }
 
+// SetShortenedURLs пакетно добавляет список сокращенных ссылок пользователя в файл.
 func (r *FileRepository) SetShortenedURLs(ctx context.Context, items []model.URL, userID string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -141,6 +146,7 @@ func (r *FileRepository) SetShortenedURLs(ctx context.Context, items []model.URL
 	return nil
 }
 
+// GetUserURLs возвращает из файла все сокращенные ссылки, принадлежащие указанному пользователю.
 func (r *FileRepository) GetUserURLs(ctx context.Context, userID string) ([]model.URL, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
@@ -170,6 +176,7 @@ func (r *FileRepository) GetUserURLs(ctx context.Context, userID string) ([]mode
 	return userURLs, nil
 }
 
+// DeleteUserURLs помечает переданные ссылки пользователей как удаленные в файле хранилища.
 func (r *FileRepository) DeleteUserURLs(ctx context.Context, userIDs []string, shortURLs []string) error {
 	if len(shortURLs) == 0 {
 		return nil
