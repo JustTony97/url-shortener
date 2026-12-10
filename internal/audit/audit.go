@@ -17,6 +17,8 @@ import (
 	"github.com/hashicorp/go-retryablehttp"
 )
 
+const defaultMaxWorkers = 10
+
 // Observer определяет интерфейс подписчика на события аудита.
 type Observer interface {
 	Notify(ctx context.Context, log model.AuditLogModel) error
@@ -25,11 +27,15 @@ type Observer interface {
 // Publisher рассылает события аудита всем зарегистрированным подписчикам.
 type Publisher struct {
 	observers []Observer
+	sem       chan struct{}
+	wg        sync.WaitGroup
 }
 
 // NewPublisher создает и возвращает новый экземпляр Publisher.
 func NewPublisher() *Publisher {
-	return &Publisher{}
+	return &Publisher{
+		sem: make(chan struct{}, defaultMaxWorkers),
+	}
 }
 
 // Register добавляет нового подписчика в список рассылки.
@@ -39,6 +45,7 @@ func (p *Publisher) Register(o Observer) {
 
 // Close закрывает всех зарегистрированных подписчиков, которые реализуют io.Closer.
 func (p *Publisher) Close() error {
+	p.wg.Wait()
 	var errs []error
 	for _, o := range p.observers {
 		closer, ok := o.(io.Closer)
@@ -55,11 +62,19 @@ func (p *Publisher) Close() error {
 
 // Notify отправляет событие аудита всем зарегистрированным подписчикам.
 func (p *Publisher) Notify(ctx context.Context, m model.AuditLogModel) {
+	auditCtx := context.WithoutCancel(ctx)
 	for _, o := range p.observers {
-		err := o.Notify(ctx, m)
-		if err != nil {
-			logger.Log.Errorf("Observer %T failed: %v", o, err)
-		}
+		p.wg.Add(1)
+		go func(o Observer) {
+			defer p.wg.Done()
+			p.sem <- struct{}{}
+			defer func() { <-p.sem }()
+			err := o.Notify(auditCtx, m)
+			if err != nil {
+				logger.Log.Errorf("Observer %T failed: %v", o, err)
+			}
+		}(o)
+
 	}
 }
 
