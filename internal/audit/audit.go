@@ -2,7 +2,7 @@
 package audit
 
 import (
-	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,11 +14,12 @@ import (
 
 	"github.com/JustTony97/url-shortener.git/internal/logger"
 	"github.com/JustTony97/url-shortener.git/internal/model"
+	"github.com/hashicorp/go-retryablehttp"
 )
 
 // Observer определяет интерфейс подписчика на события аудита.
 type Observer interface {
-	Notify(model.AuditLogModel) error
+	Notify(ctx context.Context, log model.AuditLogModel) error
 }
 
 // Publisher рассылает события аудита всем зарегистрированным подписчикам.
@@ -53,9 +54,9 @@ func (p *Publisher) Close() error {
 }
 
 // Notify отправляет событие аудита всем зарегистрированным подписчикам.
-func (p *Publisher) Notify(m model.AuditLogModel) {
+func (p *Publisher) Notify(ctx context.Context, m model.AuditLogModel) {
 	for _, o := range p.observers {
-		err := o.Notify(m)
+		err := o.Notify(ctx, m)
 		if err != nil {
 			logger.Log.Errorf("Observer %T failed: %v", o, err)
 		}
@@ -85,51 +86,67 @@ func (o *FileObserver) Close() error {
 	defer o.mu.Unlock()
 
 	if o.file != nil {
-		return o.file.Close()
+		err := o.file.Close()
+		o.file = nil
+		return err
 	}
 	return nil
 }
 
 // Notify потокобезопасно записывает событие аудита в файл в формате JSON.
-func (o *FileObserver) Notify(log model.AuditLogModel) error {
+func (o *FileObserver) Notify(ctx context.Context, log model.AuditLogModel) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	return json.NewEncoder(o.file).Encode(log)
 }
 
-// URLObserver реализует интерфейс Observer для отправки логов аудита по HTTP.
+// URLObserver реализует интерфейс Observer для отправки логов аудита по HTTP с повторными попытками.
 type URLObserver struct {
-	urlPath string
-	client  *http.Client
+	URLPath string
+	client  *retryablehttp.Client
 }
 
 // NewURLObserver создает и возвращает новый экземпляр URLObserver.
 func NewURLObserver(URLPath string) *URLObserver {
+	rc := retryablehttp.NewClient()
+	rc.RetryMax = 3
+	rc.RetryWaitMin = 500 * time.Millisecond
+	rc.RetryWaitMax = 5 * time.Second
+	rc.HTTPClient.Timeout = 10 * time.Second
+	rc.Logger = nil
+
 	return &URLObserver{
-		urlPath: URLPath,
-		client:  &http.Client{Timeout: 10 * time.Second},
+		URLPath: URLPath,
+		client:  rc,
 	}
 }
 
 // Notify отправляет событие аудита POST-запросом на указанный URL.
-func (u *URLObserver) Notify(log model.AuditLogModel) error {
+func (u *URLObserver) Notify(ctx context.Context, log model.AuditLogModel) error {
 	body, err := json.Marshal(log)
 	if err != nil {
 		return err
 	}
-	req, err := http.NewRequest(http.MethodPost, u.urlPath, bytes.NewBuffer(body))
+
+	req, err := retryablehttp.NewRequestWithContext(ctx, http.MethodPost, u.URLPath, body)
 	if err != nil {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
+
 	resp, err := u.client.Do(req)
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
+
 	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
 		return fmt.Errorf("server returned bad status: %d", resp.StatusCode)
 	}
+
 	_, err = io.ReadAll(resp.Body)
 	return err
 }

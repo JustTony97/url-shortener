@@ -25,7 +25,7 @@ type URLRepository interface {
 
 // AuditPublisher определяет интерфейс для отправки событий аудита.
 type AuditPublisher interface {
-	Notify(model.AuditLogModel)
+	Notify(ctx context.Context, m model.AuditLogModel)
 }
 
 // URLService реализует бизнес-логику управления сокращенными ссылками.
@@ -60,7 +60,7 @@ func (s *URLService) GetOriginalURL(ctx context.Context, shortenedURL string, us
 		return nil, err
 	}
 	if s.audit != nil && urlObj != nil && !urlObj.IsDeleted {
-		s.audit.Notify(model.AuditLogModel{
+		s.audit.Notify(ctx, model.AuditLogModel{
 			TS:     time.Now().Unix(),
 			Action: model.ActionFollow,
 			URL:    urlObj.OriginalURL,
@@ -94,7 +94,7 @@ func (s *URLService) CreateShortURL(ctx context.Context, originalURL string, use
 		}
 
 		if s.audit != nil {
-			s.audit.Notify(model.AuditLogModel{
+			s.audit.Notify(ctx, model.AuditLogModel{
 				TS:     time.Now().Unix(),
 				Action: model.ActionShorten,
 				URL:    originalURL,
