@@ -99,14 +99,14 @@ func (o *FileObserver) Notify(log model.AuditLogModel) error {
 
 // URLObserver реализует интерфейс Observer для отправки логов аудита по HTTP.
 type URLObserver struct {
-	URLPath string
+	urlPath string
 	client  *http.Client
 }
 
 // NewURLObserver создает и возвращает новый экземпляр URLObserver.
 func NewURLObserver(URLPath string) *URLObserver {
 	return &URLObserver{
-		URLPath: URLPath,
+		urlPath: URLPath,
 		client:  &http.Client{Timeout: 10 * time.Second},
 	}
 }
@@ -117,7 +117,7 @@ func (u *URLObserver) Notify(log model.AuditLogModel) error {
 	if err != nil {
 		return err
 	}
-	req, err := http.NewRequest(http.MethodPost, u.URLPath, bytes.NewBuffer(body))
+	req, err := http.NewRequest(http.MethodPost, u.urlPath, bytes.NewBuffer(body))
 	if err != nil {
 		return err
 	}
