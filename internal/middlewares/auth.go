@@ -27,7 +27,7 @@ func NewAuthMiddleware(cfg config.Config) *AuthMiddleware {
 }
 
 // WithAuth проверяет наличие валидной cookie авторизации, при отсутствии создает нового пользователя и сохраняет его ID в контекст.
-func (am *AuthMiddleware) WithAuth(next http.HandlerFunc) http.HandlerFunc {
+func (am *AuthMiddleware) WithAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		uid := am.getUserIDFromCookie(r)
 

@@ -16,6 +16,7 @@ import (
 
 type mockURLService struct{}
 
+// GetOriginalURL имитирует получение оригинальной ссылки из хранилища.
 func (m *mockURLService) GetOriginalURL(_ context.Context, shortenedURL string, _ string) (*model.URL, error) {
 	if shortenedURL == "abc12345" {
 		return &model.URL{
@@ -26,10 +27,12 @@ func (m *mockURLService) GetOriginalURL(_ context.Context, shortenedURL string, 
 	return nil, nil
 }
 
+// CreateShortURL имитирует создание короткой ссылки.
 func (m *mockURLService) CreateShortURL(_ context.Context, _ string, _ string) (string, error) {
 	return "abc12345", nil
 }
 
+// CreateShortURLs имитирует пакетное создание коротких ссылок.
 func (m *mockURLService) CreateShortURLs(_ context.Context, reqItems []model.BatchItemRequest, _ string) ([]model.BatchResponseItem, error) {
 	res := make([]model.BatchResponseItem, len(reqItems))
 	for i, item := range reqItems {
@@ -41,12 +44,14 @@ func (m *mockURLService) CreateShortURLs(_ context.Context, reqItems []model.Bat
 	return res, nil
 }
 
+// GetUserURLs имитирует получение всех ссылок пользователя.
 func (m *mockURLService) GetUserURLs(_ context.Context, _ string) ([]model.URL, error) {
 	return []model.URL{
 		{ShortURL: "abc12345", OriginalURL: "https://yandex.ru"},
 	}, nil
 }
 
+// DeleteUserURLs имитирует постановку задачи на удаление ссылок пользователя.
 func (m *mockURLService) DeleteUserURLs(_ context.Context, _ string, _ []string) {}
 
 // ExampleURLHandler_ShortURL демонстрирует сокращение ссылки через POST / (text/plain).
@@ -59,7 +64,7 @@ func ExampleURLHandler_ShortURL() {
 	req.Header.Set("Content-Type", "text/plain")
 	rec := httptest.NewRecorder()
 
-	authMW.WithAuth(h.ShortURL).ServeHTTP(rec, req)
+	authMW.WithAuth(http.HandlerFunc(h.ShortURL)).ServeHTTP(rec, req)
 
 	fmt.Println(rec.Code)
 	fmt.Println(rec.Body.String())
@@ -80,7 +85,7 @@ func ExampleURLHandler_ShortenURL() {
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
 
-	authMW.WithAuth(h.ShortenURL).ServeHTTP(rec, req)
+	authMW.WithAuth(http.HandlerFunc(h.ShortenURL)).ServeHTTP(rec, req)
 
 	fmt.Println(rec.Code)
 	fmt.Print(rec.Body.String())

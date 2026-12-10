@@ -33,6 +33,9 @@ func NewURLBatchWorker(tasksChan <-chan model.DeleteURLTask, batchSize int, time
 }
 
 func (bw *URLBatchWorker) flushBatch(batch []model.DeleteURLTask) {
+	if len(batch) == 0 {
+		return
+	}
 	logger.Log.Info("Flushing butch!")
 	totalLines := 0
 	for _, t := range batch {
@@ -65,6 +68,7 @@ func (bw *URLBatchWorker) StartWorker() {
 		select {
 		case task, ok := <-bw.tasksChan:
 			if !ok {
+				logger.Log.Info("Channel is closed!")
 				bw.flushBatch(batch)
 				return
 			}
@@ -77,10 +81,8 @@ func (bw *URLBatchWorker) StartWorker() {
 
 			}
 		case <-ticker.C:
-			if len(batch) > 0 {
-				bw.flushBatch(batch)
-				batch = make([]model.DeleteURLTask, 0, bw.batchSize)
-			}
+			bw.flushBatch(batch)
+			batch = make([]model.DeleteURLTask, 0, bw.batchSize)
 		}
 	}
 }
