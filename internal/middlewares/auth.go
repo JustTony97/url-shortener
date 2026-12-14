@@ -1,3 +1,4 @@
+// Package middlewares содержит промежуточные обработчики HTTP-запросов (аутентификация, сжатие, логирование).
 package middlewares
 
 import (
@@ -15,15 +16,18 @@ type key string
 
 const userIDKey key = "userID"
 
+// AuthMiddleware отвечает за проверку и выдачу JWT-токенов пользователям в HTTP-запросах.
 type AuthMiddleware struct {
 	cfg config.Config
 }
 
+// NewAuthMiddleware создает и возвращает новый экземпляр AuthMiddleware.
 func NewAuthMiddleware(cfg config.Config) *AuthMiddleware {
 	return &AuthMiddleware{cfg: cfg}
 }
 
-func (am *AuthMiddleware) WithAuth(next http.HandlerFunc) http.HandlerFunc {
+// WithAuth проверяет наличие валидной cookie авторизации, при отсутствии создает нового пользователя и сохраняет его ID в контекст.
+func (am *AuthMiddleware) WithAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		uid := am.getUserIDFromCookie(r)
 
@@ -69,11 +73,13 @@ func (am *AuthMiddleware) getUserIDFromCookie(r *http.Request) string {
 	return claims.UserID
 }
 
+// GetUserIDFromContext извлекает идентификатор пользователя из контекста запроса.
 func GetUserIDFromContext(ctx context.Context) (string, bool) {
 	userID, ok := ctx.Value(userIDKey).(string)
 	return userID, ok
 }
 
+// ContextWithUserID возвращает новый контекст с записанным в него идентификатором пользователя.
 func ContextWithUserID(ctx context.Context, userID string) context.Context {
 	return context.WithValue(ctx, userIDKey, userID)
 }

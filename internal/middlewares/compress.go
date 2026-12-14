@@ -12,11 +12,13 @@ type gzipWriter struct {
 	w io.Writer
 }
 
+// Write записывает сжатые данные в базовый io.Writer.
 func (gw gzipWriter) Write(b []byte) (int, error) {
 	return gw.w.Write(b)
 }
 
-func WithCompress(next http.HandlerFunc) http.HandlerFunc {
+// WithCompress сжимает тело HTTP-ответа в формате gzip, если клиент поддерживает такое кодирование.
+func WithCompress(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
 			next.ServeHTTP(w, r)
@@ -35,7 +37,8 @@ func WithCompress(next http.HandlerFunc) http.HandlerFunc {
 	})
 }
 
-func WithDecompress(next http.HandlerFunc) http.HandlerFunc {
+// WithDecompress распаковывает тело входящего HTTP-запроса, если оно сжато в формате gzip.
+func WithDecompress(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Content-Encoding") == "gzip" {
 			gzReader, err := gzip.NewReader(r.Body)

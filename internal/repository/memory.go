@@ -7,17 +7,20 @@ import (
 	"github.com/JustTony97/url-shortener.git/internal/model"
 )
 
+// MemoryRepository реализует интерфейс хранилища ссылок в оперативной памяти.
 type MemoryRepository struct {
 	cache map[string]model.URL
 	mu    sync.RWMutex
 }
 
+// NewMemoryRepository создает и возвращает новый экземпляр MemoryRepository.
 func NewMemoryRepository() *MemoryRepository {
 	return &MemoryRepository{
 		cache: make(map[string]model.URL),
 	}
 }
 
+// SetShortenedURL сохраняет новую пару короткой и оригинальной ссылок пользователя в память.
 func (r *MemoryRepository) SetShortenedURL(ctx context.Context, shortenedURL string, originalURL string, userID string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -30,6 +33,7 @@ func (r *MemoryRepository) SetShortenedURL(ctx context.Context, shortenedURL str
 	return nil
 }
 
+// GetOriginalURL ищет и возвращает запись об оригинальной ссылке из памяти по ее короткому идентификатору.
 func (r *MemoryRepository) GetOriginalURL(ctx context.Context, shortenedURL string) (*model.URL, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
@@ -41,6 +45,7 @@ func (r *MemoryRepository) GetOriginalURL(ctx context.Context, shortenedURL stri
 	return &urlData, nil
 }
 
+// SetShortenedURLs пакетно сохраняет список сокращенных ссылок пользователя в память.
 func (r *MemoryRepository) SetShortenedURLs(ctx context.Context, items []model.URL, userID string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -52,21 +57,31 @@ func (r *MemoryRepository) SetShortenedURLs(ctx context.Context, items []model.U
 	return nil
 }
 
+// GetUserURLs возвращает из памяти все сокращенные ссылки, принадлежащие указанному пользователю.
 func (r *MemoryRepository) GetUserURLs(ctx context.Context, userID string) ([]model.URL, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
-	var userURLs []model.URL
+	count := 0
+	for _, item := range r.cache {
+		if item.UserID == userID {
+			count++
+		}
+	}
+	if count == 0 {
+		return nil, nil
+	}
 
+	userURLs := make([]model.URL, 0, count)
 	for _, item := range r.cache {
 		if item.UserID == userID {
 			userURLs = append(userURLs, item)
 		}
 	}
-
 	return userURLs, nil
 }
 
+// DeleteUserURLs помечает переданные ссылки пользователей как удаленные в оперативной памяти.
 func (r *MemoryRepository) DeleteUserURLs(ctx context.Context, userIDs []string, shortURLs []string) error {
 	if len(shortURLs) == 0 {
 		return nil

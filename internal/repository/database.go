@@ -1,3 +1,4 @@
+// Package repository реализует слой хранения данных (в памяти, в файле и в PostgreSQL).
 package repository
 
 import (
@@ -18,16 +19,19 @@ var (
 	originalURLConstraint = "idx_urls_original_url"
 )
 
+// DatabaseRepository реализует интерфейс хранилища ссылок с использованием PostgreSQL.
 type DatabaseRepository struct {
 	db *sqlx.DB
 }
 
+// NewDatabaseRepository создает и возвращает новый экземпляр DatabaseRepository.
 func NewDatabaseRepository(db *sqlx.DB) *DatabaseRepository {
 	return &DatabaseRepository{
 		db: db,
 	}
 }
 
+// SetShortenedURL сохраняет новую пару короткой и оригинальной ссылок пользователя в базу данных.
 func (r *DatabaseRepository) SetShortenedURL(ctx context.Context, shortenedURL string, originalURL string, userID string) error {
 	query := `
 		INSERT INTO urls (short_url, original_url, user_id) 
@@ -51,6 +55,7 @@ func (r *DatabaseRepository) SetShortenedURL(ctx context.Context, shortenedURL s
 	return nil
 }
 
+// SetShortenedURLs пакетно сохраняет список сокращенных ссылок пользователя в рамках одной транзакции.
 func (r *DatabaseRepository) SetShortenedURLs(ctx context.Context, items []model.URL, userID string) error {
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -87,6 +92,7 @@ func (r *DatabaseRepository) SetShortenedURLs(ctx context.Context, items []model
 	return nil
 }
 
+// GetOriginalURL возвращает данные об оригинальной ссылке по ее сокращенному идентификатору.
 func (r *DatabaseRepository) GetOriginalURL(ctx context.Context, shortenedURL string) (*model.URL, error) {
 	query := `SELECT original_url, short_url, is_deleted FROM urls WHERE short_url = $1 LIMIT 1;`
 
@@ -103,6 +109,7 @@ func (r *DatabaseRepository) GetOriginalURL(ctx context.Context, shortenedURL st
 	return &urlData, nil
 }
 
+// GetUserURLs возвращает список всех сокращенных ссылок, созданных указанным пользователем.
 func (r *DatabaseRepository) GetUserURLs(ctx context.Context, userID string) ([]model.URL, error) {
 	var urls []model.URL
 
@@ -118,6 +125,7 @@ func (r *DatabaseRepository) GetUserURLs(ctx context.Context, userID string) ([]
 	return urls, nil
 }
 
+// DeleteUserURLs выполняет мягкое удаление (помечает флагом is_deleted) переданного списка ссылок пользователей.
 func (r *DatabaseRepository) DeleteUserURLs(ctx context.Context, userIDs []string, shortURLs []string) error {
 	if len(shortURLs) == 0 {
 		return nil

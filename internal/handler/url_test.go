@@ -47,7 +47,7 @@ func TestURLHandler_RedirectURL(t *testing.T) {
 				LocationHeader: "https://yandex.ru",
 			},
 			setupMock: func(m *mocks.MockURLService) {
-				m.On("GetOriginalURL", mock.Anything, "4hvjC1").Return(&model.URL{
+				m.On("GetOriginalURL", mock.Anything, "4hvjC1", mock.Anything).Return(&model.URL{
 					ShortURL:    "4hvjC1",
 					OriginalURL: "https://yandex.ru",
 					IsDeleted:   false,
@@ -64,7 +64,7 @@ func TestURLHandler_RedirectURL(t *testing.T) {
 				LocationHeader: "",
 			},
 			setupMock: func(m *mocks.MockURLService) {
-				m.On("GetOriginalURL", mock.Anything, "unknown_id").Return(nil, nil)
+				m.On("GetOriginalURL", mock.Anything, "unknown_id", mock.Anything).Return(nil, nil)
 			},
 		},
 	}

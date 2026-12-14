@@ -1,3 +1,4 @@
+// Package handler предоставляет HTTP-обработчики для сервиса сокращения URL.
 package handler
 
 import (
@@ -6,34 +7,38 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
+	"strings"
 
 	"github.com/JustTony97/url-shortener.git/internal/config"
 	"github.com/JustTony97/url-shortener.git/internal/logger"
 	"github.com/JustTony97/url-shortener.git/internal/middlewares"
 	"github.com/JustTony97/url-shortener.git/internal/model"
 	"github.com/go-chi/chi/v5"
-
-	"net/http"
-	"strings"
 )
 
+// URLHandler обрабатывает входящие HTTP-запросы для создания, получения и удаления сокращённых ссылок.
 type URLHandler struct {
 	service URLService
 	cfg     config.Config
 }
 
+// URLService определяет контракт бизнес-логики для работы с сокращёнными ссылками.
 type URLService interface {
-	GetOriginalURL(ctx context.Context, shortenedURL string) (*model.URL, error)
+	GetOriginalURL(ctx context.Context, shortenedURL string, userID string) (*model.URL, error)
 	CreateShortURL(ctx context.Context, originalURL string, userID string) (string, error)
 	CreateShortURLs(ctx context.Context, reqItems []model.BatchItemRequest, userID string) ([]model.BatchResponseItem, error)
 	GetUserURLs(ctx context.Context, userID string) ([]model.URL, error)
 	DeleteUserURLs(ctx context.Context, userID string, shortURLs []string)
 }
 
+// NewURLHandler создаёт и возвращает новый экземпляр URLHandler.
 func NewURLHandler(s URLService, c config.Config) *URLHandler {
 	return &URLHandler{service: s, cfg: c}
 }
 
+// RedirectURL выполняет перенаправление (307 Temporary Redirect) на исходный URL по его короткому идентификатору.
+// Если ссылка была удалена, возвращает статус 410 Gone.
 func (h *URLHandler) RedirectURL(w http.ResponseWriter, r *http.Request) {
 	shortenedURL := chi.URLParam(r, "id")
 	if shortenedURL == "" {
@@ -41,7 +46,9 @@ func (h *URLHandler) RedirectURL(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	url, err := h.service.GetOriginalURL(r.Context(), shortenedURL)
+	userID, _ := middlewares.GetUserIDFromContext(r.Context())
+
+	url, err := h.service.GetOriginalURL(r.Context(), shortenedURL, userID)
 	if err != nil {
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
@@ -59,6 +66,8 @@ func (h *URLHandler) RedirectURL(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, url.OriginalURL, http.StatusTemporaryRedirect)
 }
 
+// ShortURL принимает исходный URL в теле запроса (text/plain) и возвращает сокращённую ссылку (201 Created).
+// Если URL уже существует в базе, возвращает статус 409 Conflict с существующей короткой ссылкой.
 func (h *URLHandler) ShortURL(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, ok := middlewares.GetUserIDFromContext(ctx)
@@ -67,7 +76,9 @@ func (h *URLHandler) ShortURL(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	contentType := r.Header.Get("Content-Type")
-	if contentType != "" && !strings.HasPrefix(contentType, "text/plain") {
+	if contentType != "" &&
+		!strings.HasPrefix(contentType, "text/plain") &&
+		!strings.HasPrefix(contentType, "application/x-gzip") {
 		http.Error(w, "Unsupported content-type", http.StatusBadRequest)
 		return
 	}
@@ -105,6 +116,8 @@ func (h *URLHandler) ShortURL(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte(fullShortenedURL))
 }
 
+// ShortenURL принимает JSON-запрос с полем url и возвращает сокращённую ссылку в формате JSON (201 Created).
+// При наличии дубликата возвращает статус 409 Conflict.
 func (h *URLHandler) ShortenURL(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, ok := middlewares.GetUserIDFromContext(ctx)
@@ -160,6 +173,7 @@ func (h *URLHandler) ShortenURL(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// ShortenURLs выполняет пакетное сокращение списка URL, переданных в формате JSON, и возвращает массив результатов.
 func (h *URLHandler) ShortenURLs(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, ok := middlewares.GetUserIDFromContext(ctx)
@@ -207,6 +221,8 @@ func (h *URLHandler) ShortenURLs(w http.ResponseWriter, r *http.Request) {
 	encoder.Encode(savedItems)
 }
 
+// GetUserURLs возвращает список всех сокращённых ссылок текущего авторизованного пользователя в формате JSON.
+// Если у пользователя нет сохранённых ссылок, возвращает статус 204 No Content.
 func (h *URLHandler) GetUserURLs(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, ok := middlewares.GetUserIDFromContext(ctx)
@@ -242,6 +258,7 @@ func (h *URLHandler) GetUserURLs(w http.ResponseWriter, r *http.Request) {
 	encoder.Encode(response)
 }
 
+// DeleteUserURLs принимает JSON-массив идентификаторов коротких ссылок и ставит их в очередь на асинхронное удаление (202 Accepted).
 func (h *URLHandler) DeleteUserURLs(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
 	defer r.Body.Close()

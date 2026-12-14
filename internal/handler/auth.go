@@ -1,3 +1,4 @@
+// Package handler содержит HTTP-обработчики для маршрутов сервиса сокращения ссылок.
 package handler
 
 import (
@@ -11,14 +12,17 @@ import (
 	"github.com/google/uuid"
 )
 
+// AuthHandler обрабатывает запросы, связанные с аутентификацией пользователей.
 type AuthHandler struct {
 	cfg config.Config
 }
 
+// NewAuthHandler создает и возвращает новый экземпляр AuthHandler.
 func NewAuthHandler(cfg config.Config) *AuthHandler {
 	return &AuthHandler{cfg: cfg}
 }
 
+// Login генерирует новый идентификатор пользователя, создает JWT-токен и устанавливает его в cookie.
 func (au *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, model.Claims{
 		RegisteredClaims: jwt.RegisteredClaims{
