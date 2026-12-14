@@ -7,6 +7,7 @@ import (
 	"golang.org/x/tools/go/analysis"
 )
 
+// ExitCheckAnalyzer проверяет использование panic, а также вызовы log.Fatal и os.Exit за пределами функции main пакета main.
 var ExitCheckAnalyzer = &analysis.Analyzer{
 	Name: "exitcheck",
 	Doc:  "check for panic, and log.Fatal or os.Exit outside main.main",
