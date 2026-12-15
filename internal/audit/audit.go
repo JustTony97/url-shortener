@@ -2,6 +2,7 @@
 package audit
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -14,10 +15,16 @@ import (
 
 	"github.com/JustTony97/url-shortener.git/internal/logger"
 	"github.com/JustTony97/url-shortener.git/internal/model"
+	"github.com/JustTony97/url-shortener.git/internal/pool"
 	"github.com/hashicorp/go-retryablehttp"
 )
 
 const defaultMaxWorkers = 10
+
+// generate:reset
+type bufferWrapper struct {
+	buf bytes.Buffer
+}
 
 // Observer определяет интерфейс подписчика на события аудита.
 type Observer interface {
@@ -74,7 +81,6 @@ func (p *Publisher) Notify(ctx context.Context, m model.AuditLogModel) {
 				logger.Log.Errorf("Observer %T failed: %v", o, err)
 			}
 		}(o)
-
 	}
 }
 
@@ -122,6 +128,7 @@ func (o *FileObserver) Notify(ctx context.Context, log model.AuditLogModel) erro
 type URLObserver struct {
 	URLPath string
 	client  *retryablehttp.Client
+	bufPool *pool.Pool[*bufferWrapper]
 }
 
 // NewURLObserver создает и возвращает новый экземпляр URLObserver.
@@ -136,17 +143,23 @@ func NewURLObserver(URLPath string) *URLObserver {
 	return &URLObserver{
 		URLPath: URLPath,
 		client:  rc,
+		bufPool: pool.New(func() *bufferWrapper {
+			return &bufferWrapper{}
+		}),
 	}
 }
 
 // Notify отправляет событие аудита POST-запросом на указанный URL.
 func (u *URLObserver) Notify(ctx context.Context, log model.AuditLogModel) error {
-	body, err := json.Marshal(log)
+	bw := u.bufPool.Get()
+	defer u.bufPool.Put(bw)
+
+	err := json.NewEncoder(&bw.buf).Encode(log)
 	if err != nil {
 		return err
 	}
 
-	req, err := retryablehttp.NewRequestWithContext(ctx, http.MethodPost, u.URLPath, body)
+	req, err := retryablehttp.NewRequestWithContext(ctx, http.MethodPost, u.URLPath, bw.buf.Bytes())
 	if err != nil {
 		return err
 	}
