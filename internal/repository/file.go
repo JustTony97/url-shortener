@@ -45,10 +45,11 @@ func (r *FileRepository) SetShortenedURL(ctx context.Context, shortenedURL strin
 
 	for _, u := range urls {
 		if u.OriginalURL == originalURL {
-			return model.ErrHashCollision
+			return model.ErrConflictURL
+
 		}
 		if u.ShortURL == shortenedURL {
-			return model.ErrConflictURL
+			return model.ErrHashCollision
 		}
 	}
 
