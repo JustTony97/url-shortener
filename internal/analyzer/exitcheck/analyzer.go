@@ -1,4 +1,4 @@
-package main
+package exitcheck
 
 import (
 	"go/ast"
