@@ -11,7 +11,10 @@ import (
 func TestGenerator(t *testing.T) {
 	dir := t.TempDir()
 
-	_ = os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module testpkg\n\ngo 1.21\n"), 0644)
+	err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module testpkg\n\ngo 1.21\n"), 0644)
+	if err != nil {
+		t.Fatalf("не удалось создать go.mod: %v", err)
+	}
 
 	src := `package testpkg
 
@@ -25,11 +28,27 @@ type Sample struct {
 	child *Sample
 }
 `
-	_ = os.WriteFile(filepath.Join(dir, "sample.go"), []byte(src), 0644)
+	err = os.WriteFile(filepath.Join(dir, "sample.go"), []byte(src), 0644)
+	if err != nil {
+		t.Fatalf("не удалось создать sample.go: %v", err)
+	}
 
-	origDir, _ := os.Getwd()
-	_ = os.Chdir(dir)
-	defer func() { _ = os.Chdir(origDir) }()
+	origDir, err := os.Getwd()
+	if err != nil {
+		t.Fatalf("не удалось получить текущую директорию: %v", err)
+	}
+
+	err = os.Chdir(dir)
+	if err != nil {
+		t.Fatalf("не удалось перейти во временную директорию %s: %v", dir, err)
+	}
+
+	t.Cleanup(func() {
+		err := os.Chdir(origDir)
+		if err != nil {
+			t.Errorf("не удалось вернуться в директорию %s: %v", origDir, err)
+		}
+	})
 
 	main()
 
@@ -53,7 +72,8 @@ type Sample struct {
 		}
 	}
 
-	if out, err := exec.Command("go", "build", "./...").CombinedOutput(); err != nil {
+	out, err := exec.Command("go", "build", "./...").CombinedOutput()
+	if err != nil {
 		t.Fatalf("сгенерированный код не компилируется: %v\n%s", err, out)
 	}
 }
