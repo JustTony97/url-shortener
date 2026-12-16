@@ -6,6 +6,7 @@ func (r *bufferWrapper) Reset() {
 	if r == nil {
 		return
 	}
+
 	if resetter, ok := any(&r.buf).(interface{ Reset() }); ok {
 		resetter.Reset()
 	}
