@@ -1,7 +1,6 @@
 package main
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -32,11 +31,9 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-var (
-	buildVersion string
-	buildDate    string
-	buildCommit  string
-)
+var buildVersion = "N/A"
+var buildDate = "N/A"
+var buildCommit = "N/A"
 
 func main() {
 	logger.InitLogger()
@@ -45,9 +42,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Printf("Build version: %s\n", cmp.Or(buildVersion, "N/A"))
-	fmt.Printf("Build date: %s\n", cmp.Or(buildDate, "N/A"))
-	fmt.Printf("Build commit: %s\n", cmp.Or(buildCommit, "N/A"))
+	fmt.Printf("Build version: %s\n", buildVersion)
+	fmt.Printf("Build date: %s\n", buildDate)
+	fmt.Printf("Build commit: %s\n", buildCommit)
 
 	var repo repository.Repository
 	var dbHandler handler.DB
