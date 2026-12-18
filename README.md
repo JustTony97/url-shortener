@@ -38,7 +38,16 @@ git fetch template && git checkout template/v2 .github
 Это лишь пример организации кода, который поможет вам в реализации сервиса.
 
 При необходимости можно вносить изменения в структуру проекта, использовать любые библиотеки и предпочитаемые структурные паттерны организации кода приложения, например:
+
 - **DDD** (Domain-Driven Design)
 - **Clean Architecture**
 - **Hexagonal Architecture**
 - **Layered Architecture**
+
+## Сборка с информацией о версии
+
+При запуске сервис выводит версию сборки, дату и хэш коммита (по умолчанию — `N/A`). Чтобы задать эти значения при компиляции, передайте флаг `-ldflags` с параметрами `-X`:
+
+```bash
+go build -ldflags "-X main.buildVersion=v1.0.0 -X 'main.buildDate=\((date -u +\%Y-\%m-\%dT\%H:\%M:\%SZ)' -X main.buildCommit=\)(git rev-parse --short HEAD)" -o shortener ./cmd/shortener
+```
